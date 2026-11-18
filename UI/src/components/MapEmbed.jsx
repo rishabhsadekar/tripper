@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { 
-  Map, 
   ExternalLink, 
   Copy, 
   Check, 
   Maximize2, 
   Minimize2, 
   RefreshCw, 
-  Navigation,
-  Compass,
-  CloudSun,
-  ShieldCheck,
-  Info
+  Compass
 } from 'lucide-react';
+import { motionVariants } from '../design-tokens';
 
 export default function MapEmbed({ 
   tripData, 
@@ -23,106 +20,78 @@ export default function MapEmbed({
   const [iframeKey, setIframeKey] = useState(0);
   const [iframeLoading, setIframeLoading] = useState(true);
 
-  // When tripData changes, reset iframe loading
   useEffect(() => {
     setIframeLoading(true);
   }, [tripData?.embedUrl]);
-
-  if (!tripData && !loading) {
-    return (
-      <div className="card map-empty-state">
-        <div className="empty-state-content">
-          <div className="empty-icon-wrap">
-            <Compass size={48} className="text-blue" />
-          </div>
-          <h3 className="empty-title">Your Interactive Map Will Appear Here</h3>
-          <p className="empty-desc">
-            Enter your starting point, destination, and days on the road to generate an AI-optimized route. 
-            The Google Maps embed will load seamlessly in this frame with real-time routing.
-          </p>
-          <div className="empty-hints">
-            <div className="hint-pill">
-              <CloudSun size={15} /> Weather Radar Analyzed
-            </div>
-            <div className="hint-pill">
-              <ShieldCheck size={15} /> Storm-Avoidance Routing
-            </div>
-            <div className="hint-pill">
-              <Navigation size={15} /> Turn-by-Turn Waypoints
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   const handleCopyLink = () => {
     const link = tripData?.googleMapsUrl || tripData?.embedUrl;
     if (link) {
       navigator.clipboard.writeText(link);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 1800);
     }
   };
 
-  const handleReloadMap = () => {
-    setIframeLoading(true);
-    setIframeKey(k => k + 1);
-  };
+  if (!tripData && !loading) {
+    return (
+      <div className="architectural-card map-empty-card">
+        <span className="crosshair-marker top-left">+</span>
+        <span className="crosshair-marker top-right">+</span>
+        <span className="crosshair-marker bottom-left">+</span>
+        <span className="crosshair-marker bottom-right">+</span>
+        <div className="empty-viewport-content">
+          <Compass size={28} className="text-tertiary" />
+          <span className="empty-heading">MAP VIEWPORT STANDBY</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`card map-card ${isFullscreen ? 'fullscreen-map-card' : ''}`}>
-      {/* Map Card Header / Toolbar */}
-      <div className="map-toolbar">
-        <div className="map-meta-info">
-          <div className="map-badge-icon">
-            <Map size={18} />
-          </div>
-          <div>
-            <h3 className="map-title">
-              {tripData?.tripTitle || `${tripData?.startLocation} to ${tripData?.endLocation}`}
-            </h3>
-            <div className="map-subtitle-row">
-              <span className="route-stat">
-                <Navigation size={13} /> {tripData?.metrics?.estimatedMiles || 'Route Generated'}
-              </span>
-              <span className="dot-sep">•</span>
-              <span className="route-stat">
-                {tripData?.days} Days
-              </span>
-              {tripData?.weatherAnalysis?.favorableDrivingScore && (
-                <>
-                  <span className="dot-sep">•</span>
-                  <span className="weather-score-pill">
-                    ☀️ {tripData.weatherAnalysis.favorableDrivingScore} Clear Drive
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+    <motion.div 
+      className={`architectural-card spatial-viewport-card ${isFullscreen ? 'is-fullscreen' : ''}`}
+      variants={motionVariants.fadeUp}
+      initial="hidden"
+      animate="visible"
+    >
+      <span className="crosshair-marker top-left">+</span>
+      <span className="crosshair-marker top-right">+</span>
+      <span className="crosshair-marker bottom-left">+</span>
+      <span className="crosshair-marker bottom-right">+</span>
+
+      {/* Sleek Minimal HUD Bar */}
+      <div className="spatial-hud-toolbar">
+        <div className="hud-title-cluster">
+          <h3 className="hud-title">
+            {tripData?.startLocation} → {tripData?.endLocation}
+          </h3>
+          <span className="stat-token">{tripData?.days}D</span>
+          {tripData?.metrics?.estimatedMiles && (
+            <span className="stat-token">{tripData.metrics.estimatedMiles}</span>
+          )}
         </div>
 
-        {/* Map Action Buttons */}
-        <div className="map-actions">
+        <div className="hud-action-cluster">
           <button
             type="button"
-            className="map-action-btn"
-            onClick={handleReloadMap}
-            title="Reload Embedded Map"
-            aria-label="Reload map"
+            className="hud-action-btn"
+            onClick={() => {
+              setIframeLoading(true);
+              setIframeKey(k => k + 1);
+            }}
+            title="Reload"
           >
-            <RefreshCw size={15} />
+            <RefreshCw size={13} />
           </button>
 
           <button
             type="button"
-            className="map-action-btn"
+            className="hud-action-btn"
             onClick={handleCopyLink}
-            title="Copy Google Maps Route Link"
-            aria-label="Copy Google Maps URL"
+            title="Copy URL"
           >
-            {copied ? <Check size={15} className="text-emerald" /> : <Copy size={15} />}
-            <span>{copied ? 'Copied!' : 'Copy Link'}</span>
+            {copied ? <Check size={13} className="text-emerald" /> : <Copy size={13} />}
           </button>
 
           {tripData?.googleMapsUrl && (
@@ -130,39 +99,36 @@ export default function MapEmbed({
               href={tripData.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="map-action-btn primary-action-btn"
-              title="Open full directions directly on Google Maps"
+              className="hud-action-btn hud-btn-primary"
             >
-              <span>Open in Google Maps</span>
-              <ExternalLink size={15} />
+              <span>OPEN MAPS</span>
+              <ExternalLink size={12} />
             </a>
           )}
 
           <button
             type="button"
-            className="map-action-btn"
+            className="hud-action-btn"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            title={isFullscreen ? 'Exit Fullscreen' : 'Expand Map Fullscreen'}
-            aria-label="Toggle fullscreen"
+            title="Fullscreen"
           >
-            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           </button>
         </div>
       </div>
 
-      {/* Embedded Iframe Container */}
-      <div className="map-iframe-container">
+      {/* Embedded Google Map */}
+      <div className="iframe-stage">
         {loading && (
-          <div className="map-loading-overlay">
-            <RefreshCw size={36} className="animate-spin text-blue" />
-            <p className="loading-text">Synthesizing Route & Embedding Google Maps...</p>
+          <div className="stage-overlay-loading">
+            <RefreshCw size={24} className="animate-spin text-sky" />
+            <span className="skeleton-text">ROUTING...</span>
           </div>
         )}
 
         {iframeLoading && !loading && (
-          <div className="iframe-skeleton">
-            <div className="skeleton-spinner"></div>
-            <span>Loading Google Maps frame...</span>
+          <div className="stage-skeleton">
+            <span className="skeleton-text">LOADING MAP...</span>
           </div>
         )}
 
@@ -170,8 +136,8 @@ export default function MapEmbed({
           <iframe
             key={iframeKey}
             src={tripData.embedUrl}
-            title={`Google Maps route from ${tripData.startLocation} to ${tripData.endLocation}`}
-            className="google-map-iframe"
+            title="Google Maps"
+            className="spatial-google-iframe"
             allowFullScreen=""
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -180,19 +146,13 @@ export default function MapEmbed({
         )}
       </div>
 
-      {/* Embedded Footnote & Helper */}
-      <div className="map-footer-bar">
-        <div className="map-tip">
-          <Info size={14} className="text-blue" />
-          <span>Interactive embedded view. You can pan, zoom, view terrain, or tap <strong>Open in Google Maps</strong> to start navigation.</span>
+      {/* Direct Google Maps Link Footer */}
+      {tripData?.googleMapsUrl && (
+        <div className="spatial-footer-bar">
+          <span className="snippet-label">LINK:</span>
+          <code className="snippet-code">{tripData.googleMapsUrl}</code>
         </div>
-        {tripData?.googleMapsUrl && (
-          <div className="embed-url-display">
-            <span className="url-label">Direct Link:</span>
-            <code className="url-code">{tripData.googleMapsUrl}</code>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </motion.div>
   );
 }

@@ -1,52 +1,23 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   MapPin, 
+  Navigation, 
   Calendar, 
   CloudSun, 
   Send, 
-  Sparkles, 
-  Sliders, 
-  Zap, 
-  Car, 
-  Trees, 
-  Compass, 
+  RefreshCw,
   ChevronDown, 
   ChevronUp,
-  Settings,
-  Sun,
-  ShieldCheck,
-  RefreshCw
+  Settings
 } from 'lucide-react';
+import { motionVariants } from '../design-tokens';
 
-const POPULAR_PRESETS = [
-  {
-    name: 'Pacific Coast Classic',
-    start: 'San Francisco, CA',
-    end: 'Seattle, WA',
-    days: 5,
-    tag: 'Coastal & Redwoods'
-  },
-  {
-    name: 'Historic Route 66',
-    start: 'Chicago, IL',
-    end: 'Santa Monica, CA',
-    days: 8,
-    tag: 'Iconic Americana'
-  },
-  {
-    name: 'Rocky Mountain Vista',
-    start: 'Denver, CO',
-    end: 'Moab, UT',
-    days: 4,
-    tag: 'Alpine & Red Rocks'
-  },
-  {
-    name: 'Blue Ridge Parkway',
-    start: 'Charlottesville, VA',
-    end: 'Asheville, NC',
-    days: 3,
-    tag: 'Appalachian Views'
-  }
+const PRESETS = [
+  { name: 'PCH', start: 'San Francisco, CA', end: 'Seattle, WA', days: 5 },
+  { name: 'Route 66', start: 'Chicago, IL', end: 'Santa Monica, CA', days: 8 },
+  { name: 'Red Rocks', start: 'Denver, CO', end: 'Moab, UT', days: 4 },
+  { name: 'Blue Ridge', start: 'Charlottesville, VA', end: 'Asheville, NC', days: 3 }
 ];
 
 export default function TripForm({ 
@@ -57,32 +28,20 @@ export default function TripForm({
   backendUrl, 
   setBackendUrl 
 }) {
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
 
   const handleChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleNestedWeatherChange = (key, value) => {
+  const handleToggle = (key) => {
     setFormData(prev => ({
       ...prev,
       weatherPreferences: {
         ...prev.weatherPreferences,
-        [key]: value
+        [key]: !prev.weatherPreferences[key]
       }
-    }));
-  };
-
-  const handleApplyPreset = (preset) => {
-    setFormData(prev => ({
-      ...prev,
-      startLocation: preset.start,
-      endLocation: preset.end,
-      days: preset.days
     }));
   };
 
@@ -93,334 +52,177 @@ export default function TripForm({
   };
 
   return (
-    <div className="card form-card">
-      <div className="card-header">
-        <div className="card-title-wrap">
-          <div className="card-icon-badge">
-            <Sparkles size={20} />
-          </div>
-          <div>
-            <h2 className="card-title">Plan Your AI Road Trip</h2>
-            <p className="card-subtitle">Input your route, duration, and weather preferences</p>
-          </div>
-        </div>
-      </div>
+    <motion.div 
+      className="architectural-card"
+      variants={motionVariants.fadeUp}
+      initial="hidden"
+      animate="visible"
+    >
+      <span className="crosshair-marker top-left">+</span>
+      <span className="crosshair-marker top-right">+</span>
+      <span className="crosshair-marker bottom-left">+</span>
+      <span className="crosshair-marker bottom-right">+</span>
 
       {/* Quick Presets */}
-      <div className="presets-bar">
-        <span className="presets-label">Popular Trips:</span>
-        <div className="presets-list">
-          {POPULAR_PRESETS.map((p, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className="preset-chip"
-              onClick={() => handleApplyPreset(p)}
-              title={`${p.name}: ${p.start} -> ${p.end} (${p.days}d)`}
-            >
-              <span className="preset-name">{p.name}</span>
-              <span className="preset-days">{p.days}d</span>
-            </button>
-          ))}
-        </div>
+      <div className="presets-row-minimal">
+        {PRESETS.map((p, idx) => (
+          <button
+            key={idx}
+            type="button"
+            className={`preset-pill-minimal ${formData.startLocation === p.start && formData.endLocation === p.end ? 'is-active' : ''}`}
+            onClick={() => {
+              handleChange('startLocation', p.start);
+              handleChange('endLocation', p.end);
+              handleChange('days', p.days);
+            }}
+          >
+            {p.name} · {p.days}d
+          </button>
+        ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="trip-form" noValidate>
-        {/* Start and Destination Row */}
-        <div className="form-grid-2">
-          {/* Start Location */}
-          <div className="form-group">
-            <label htmlFor="startLocation" className="field-label">
-              <span className="field-label-text">
-                <MapPin size={16} className="text-emerald" /> Starting Location
-              </span>
-              <span className="required-star" aria-hidden="true">*</span>
-            </label>
-            <div className="input-affix-wrapper">
-              <input
-                id="startLocation"
-                name="startLocation"
-                type="text"
-                className="form-input"
-                placeholder="e.g. San Francisco, CA"
-                value={formData.startLocation}
-                onChange={(e) => handleChange('startLocation', e.target.value)}
-                required
-                autoComplete="address-level2"
-                list="popular-starts"
-              />
-            </div>
-            <datalist id="popular-starts">
-              <option value="San Francisco, CA" />
-              <option value="New York, NY" />
-              <option value="Seattle, WA" />
-              <option value="Chicago, IL" />
-              <option value="Denver, CO" />
-              <option value="Austin, TX" />
-              <option value="Los Angeles, CA" />
-              <option value="Miami, FL" />
-            </datalist>
-          </div>
-
-          {/* End Location */}
-          <div className="form-group">
-            <label htmlFor="endLocation" className="field-label">
-              <span className="field-label-text">
-                <Compass size={16} className="text-coral" /> Destination Location
-              </span>
-              <span className="required-star" aria-hidden="true">*</span>
-            </label>
-            <div className="input-affix-wrapper">
-              <input
-                id="endLocation"
-                name="endLocation"
-                type="text"
-                className="form-input"
-                placeholder="e.g. Seattle, WA or Las Vegas, NV"
-                value={formData.endLocation}
-                onChange={(e) => handleChange('endLocation', e.target.value)}
-                required
-                autoComplete="address-level2"
-                list="popular-destinations"
-              />
-            </div>
-            <datalist id="popular-destinations">
-              <option value="Seattle, WA" />
-              <option value="San Diego, CA" />
-              <option value="Las Vegas, NV" />
-              <option value="Yellowstone National Park, WY" />
-              <option value="Grand Canyon, AZ" />
-              <option value="New Orleans, LA" />
-              <option value="Portland, OR" />
-              <option value="Nashville, TN" />
-            </datalist>
-          </div>
-        </div>
-
-        {/* Days on Road Trip */}
-        <div className="form-group days-group">
-          <div className="days-label-row">
-            <label htmlFor="daysInput" className="field-label">
-              <span className="field-label-text">
-                <Calendar size={16} className="text-blue" /> Days on Road Trip
-              </span>
-              <span className="required-star" aria-hidden="true">*</span>
-            </label>
-            <div className="days-counter-badge">
-              <span className="days-val">{formData.days}</span>
-              <span className="days-unit">{formData.days === 1 ? 'day' : 'days'}</span>
-            </div>
-          </div>
-
-          <div className="slider-container">
+      <form onSubmit={handleSubmit} className="console-form">
+        {/* Origin & Destination */}
+        <div className="inputs-stacked">
+          <div className="field-minimal">
+            <label htmlFor="startLocation" className="label-minimal">ORIGIN</label>
             <input
-              id="daysInput"
-              name="days"
-              type="range"
-              min="1"
-              max="21"
-              step="1"
-              value={formData.days}
-              onChange={(e) => handleChange('days', parseInt(e.target.value, 10))}
-              className="range-slider"
-              aria-label="Days on the road trip slider"
+              id="startLocation"
+              name="startLocation"
+              type="text"
+              className="studio-input"
+              placeholder="San Francisco, CA"
+              value={formData.startLocation}
+              onChange={(e) => handleChange('startLocation', e.target.value)}
+              required
             />
-            <div className="slider-ticks">
-              <span>1 Day</span>
-              <span>3 Days</span>
-              <span>7 Days (1 Wk)</span>
-              <span>14 Days (2 Wk)</span>
-              <span>21 Days</span>
-            </div>
           </div>
 
-          {/* Quick Days Selector Pills */}
-          <div className="quick-days-pills">
-            {[2, 3, 5, 7, 10, 14].map((d) => (
-              <button
-                key={d}
-                type="button"
-                className={`pill-btn ${formData.days === d ? 'active' : ''}`}
-                onClick={() => handleChange('days', d)}
-              >
-                {d} Days
-              </button>
-            ))}
+          <div className="field-minimal">
+            <label htmlFor="endLocation" className="label-minimal">DESTINATION</label>
+            <input
+              id="endLocation"
+              name="endLocation"
+              type="text"
+              className="studio-input"
+              placeholder="Seattle, WA"
+              value={formData.endLocation}
+              onChange={(e) => handleChange('endLocation', e.target.value)}
+              required
+            />
           </div>
         </div>
 
-        {/* Weather & Environmental Factors Accordion */}
-        <fieldset className="weather-factors-fieldset">
-          <legend className="sr-only">Weather and Driving Preferences</legend>
+        {/* Days Slider */}
+        <div className="slider-minimal-box">
+          <div className="slider-header-minimal">
+            <span className="label-minimal">DURATION</span>
+            <span className="days-callout">{formData.days} {formData.days === 1 ? 'DAY' : 'DAYS'}</span>
+          </div>
+          <input
+            id="daysInput"
+            name="days"
+            type="range"
+            min="1"
+            max="14"
+            step="1"
+            value={formData.days}
+            onChange={(e) => handleChange('days', parseInt(e.target.value, 10))}
+            className="studio-range-slider"
+          />
+        </div>
+
+        {/* Weather & Factors Minimal Toggles */}
+        <div className="options-container">
           <button
             type="button"
-            className="accordion-trigger"
-            onClick={() => setShowAdvanced(!showAdvanced)}
-            aria-expanded={showAdvanced}
+            className="options-toggle-btn"
+            onClick={() => setShowOptions(!showOptions)}
           >
-            <div className="accordion-trigger-title">
-              <CloudSun size={18} className="text-amber" />
-              <span>Weather, Route & Environmental Factors</span>
-              <span className="badge-tag">AI Factor Tuning</span>
-            </div>
-            {showAdvanced ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            <span className="label-minimal">WEATHER FACTORS</span>
+            {showOptions ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
 
-          {showAdvanced && (
-            <div className="accordion-content">
-              {/* Weather Checkboxes */}
-              <div className="factors-grid">
-                <label className="checkbox-card">
-                  <input
-                    type="checkbox"
-                    checked={formData.weatherPreferences.avoidSevereWeather}
-                    onChange={(e) => handleNestedWeatherChange('avoidSevereWeather', e.target.checked)}
-                  />
-                  <div className="checkbox-info">
-                    <span className="checkbox-title">
-                      <ShieldCheck size={16} className="text-emerald" /> Avoid Severe Weather
-                    </span>
-                    <span className="checkbox-desc">Reroute away from active storm fronts, flash floods, or heavy snow.</span>
-                  </div>
-                </label>
+          <AnimatePresence>
+            {showOptions && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="toggles-grid-minimal"
+              >
+                {[
+                  { key: 'avoidSevereWeather', label: 'Avoid Storms' },
+                  { key: 'scenicRoads', label: 'Scenic Bias' },
+                  { key: 'preferSunny', label: 'Sunlight Focus' },
+                  { key: 'evFriendly', label: 'EV Corridors' }
+                ].map(opt => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    className={`toggle-chip ${formData.weatherPreferences[opt.key] ? 'is-active' : ''}`}
+                    onClick={() => handleToggle(opt.key)}
+                  >
+                    <span className="chip-indicator"></span>
+                    {opt.label}
+                  </button>
+                ))}
 
-                <label className="checkbox-card">
-                  <input
-                    type="checkbox"
-                    checked={formData.weatherPreferences.scenicRoads}
-                    onChange={(e) => handleNestedWeatherChange('scenicRoads', e.target.checked)}
-                  />
-                  <div className="checkbox-info">
-                    <span className="checkbox-title">
-                      <Trees size={16} className="text-teal" /> Prioritize Scenic Byways
-                    </span>
-                    <span className="checkbox-desc">Prefer national park corridors, coastlines, and mountain passes over dull interstates.</span>
-                  </div>
-                </label>
-
-                <label className="checkbox-card">
-                  <input
-                    type="checkbox"
-                    checked={formData.weatherPreferences.preferSunny}
-                    onChange={(e) => handleNestedWeatherChange('preferSunny', e.target.checked)}
-                  />
-                  <div className="checkbox-info">
-                    <span className="checkbox-title">
-                      <Sun size={16} className="text-amber" /> Sunshine Optimization
-                    </span>
-                    <span className="checkbox-desc">Schedule driving hours around highest daytime clear-sky visibility.</span>
-                  </div>
-                </label>
-
-                <label className="checkbox-card">
-                  <input
-                    type="checkbox"
-                    checked={formData.weatherPreferences.evFriendly}
-                    onChange={(e) => handleNestedWeatherChange('evFriendly', e.target.checked)}
-                  />
-                  <div className="checkbox-info">
-                    <span className="checkbox-title">
-                      <Zap size={16} className="text-blue" /> EV Fast Charger Stops
-                    </span>
-                    <span className="checkbox-desc">Include reliable 150kW+ charging corridors along the route.</span>
-                  </div>
-                </label>
-              </div>
-
-              {/* Driving Pace */}
-              <div className="pace-selector-wrap">
-                <label className="field-label-text">
-                  <Car size={16} /> Daily Driving Pace
-                </label>
-                <div className="radio-group-pace">
-                  {[
-                    { id: 'relaxed', label: 'Relaxed', desc: '3–4 hrs/day' },
-                    { id: 'balanced', label: 'Balanced', desc: '5–6 hrs/day' },
-                    { id: 'ambitious', label: 'Ambitious', desc: '7–8 hrs/day' }
-                  ].map((p) => (
-                    <label 
-                      key={p.id} 
-                      className={`pace-option ${formData.pace === p.id ? 'selected' : ''}`}
+                <div className="pace-row-minimal">
+                  {['relaxed', 'balanced', 'ambitious'].map(p => (
+                    <button
+                      key={p}
+                      type="button"
+                      className={`pace-pill ${formData.pace === p ? 'is-active' : ''}`}
+                      onClick={() => handleChange('pace', p)}
                     >
-                      <input
-                        type="radio"
-                        name="pace"
-                        value={p.id}
-                        checked={formData.pace === p.id}
-                        onChange={(e) => handleChange('pace', e.target.value)}
-                        className="sr-only"
-                      />
-                      <span className="pace-name">{p.label}</span>
-                      <span className="pace-desc">{p.desc}</span>
-                    </label>
+                      {p}
+                    </button>
                   ))}
                 </div>
-              </div>
-            </div>
-          )}
-        </fieldset>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-        {/* Backend Endpoint Settings Accordion */}
-        <div className="backend-config-section">
+        {/* Endpoint Toggle */}
+        <div className="endpoint-minimal">
           <button
             type="button"
-            className="config-toggle-btn"
+            className="endpoint-btn-minimal"
             onClick={() => setShowConfig(!showConfig)}
           >
-            <Settings size={14} />
-            <span>Backend Tool API Endpoint ({backendUrl})</span>
-            {showConfig ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            <Settings size={11} />
+            <span>Endpoint: {backendUrl}</span>
           </button>
-
           {showConfig && (
-            <div className="config-box">
-              <label htmlFor="backendUrlInput" className="config-label">
-                Target Backend Tool URL (Receives JSON & returns Google Maps link):
-              </label>
-              <div className="config-input-row">
-                <input
-                  id="backendUrlInput"
-                  type="text"
-                  className="config-input"
-                  value={backendUrl}
-                  onChange={(e) => setBackendUrl(e.target.value)}
-                  placeholder="/api/plan-trip or http://127.0.0.1:5000/api/plan-trip"
-                />
-                <button
-                  type="button"
-                  className="btn-reset"
-                  onClick={() => setBackendUrl('/api/plan-trip')}
-                >
-                  Reset Default
-                </button>
-              </div>
-              <p className="config-hint">
-                Sends <code>startLocation</code>, <code>endLocation</code>, <code>days</code>, and <code>weatherPreferences</code>.
-                If offline, the UI automatically provides an instant simulated route so development is never blocked.
-              </p>
-            </div>
+            <input
+              type="text"
+              className="studio-input sm"
+              value={backendUrl}
+              onChange={(e) => setBackendUrl(e.target.value)}
+            />
           )}
         </div>
 
-        {/* Submit Button */}
-        <button
+        {/* Submit */}
+        <motion.button
           type="submit"
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.98 }}
           disabled={loading || !formData.startLocation.trim() || !formData.endLocation.trim()}
-          className="btn-submit-trip"
+          className="btn-master-submit"
         >
           {loading ? (
             <>
-              <RefreshCw size={20} className="animate-spin" />
-              <span>Analyzing Weather & Crafting Road Trip...</span>
+              <RefreshCw size={15} className="animate-spin" />
+              <span>ROUTING...</span>
             </>
           ) : (
-            <>
-              <Send size={20} />
-              <span>Generate AI Road Trip & Map</span>
-            </>
+            <span>GENERATE ROUTE</span>
           )}
-        </button>
+        </motion.button>
       </form>
-    </div>
+    </motion.div>
   );
 }

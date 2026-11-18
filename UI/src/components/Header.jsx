@@ -1,44 +1,58 @@
 import React from 'react';
-import { Compass, CloudSun, MapPin, Sparkles, Terminal } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Compass, Terminal, Layers } from 'lucide-react';
 
-export default function Header({ backendConnected, onToggleInspector, showInspector }) {
+export default function Header({ 
+  backendConnected, 
+  onToggleInspector, 
+  showInspector,
+  onToggleTokens,
+  showTokens
+}) {
   return (
-    <header className="site-header">
-      <div className="header-container">
-        <div className="brand-group">
-          <div className="logo-badge">
-            <Compass className="logo-icon animate-pulse-slow" size={28} />
+    <motion.header 
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="studio-header"
+    >
+      <div className="header-inner">
+        <div className="header-brand">
+          <div className="brand-mark">
+            <Compass size={16} strokeWidth={2.5} />
           </div>
-          <div>
-            <div className="brand-title-row">
-              <h1 className="brand-title">Tripper <span className="gradient-text">AI</span></h1>
-              <span className="version-pill">v1.0</span>
-            </div>
-            <p className="brand-tagline">
-              Weather-Intelligent Road Trip Planner with Live Google Maps Embedding
-            </p>
-          </div>
+          <span className="logotype-main">TRIPPER</span>
         </div>
 
-        <div className="header-actions">
-          <div className={`status-pill ${backendConnected ? 'status-online' : 'status-simulated'}`} title={backendConnected ? 'Connected to live backend tool' : 'Running on built-in AI route engine'}>
-            <span className="status-dot"></span>
-            <span className="status-label">
-              {backendConnected ? 'Backend Connected' : 'Local AI Engine Active'}
+        <div className="header-controls">
+          <div className={`telemetry-pill ${backendConnected ? 'pill-connected' : 'pill-simulated'}`}>
+            <span className="radar-beacon"></span>
+            <span className="telemetry-label">
+              {backendConnected ? 'LIVE BACKEND' : 'SIMULATION'}
             </span>
           </div>
 
-          <button 
-            type="button" 
-            onClick={onToggleInspector}
-            className={`btn-secondary-action ${showInspector ? 'active' : ''}`}
-            aria-label="Toggle backend API payload inspector"
+          <button
+            type="button"
+            onClick={onToggleTokens}
+            className={`btn-token-trigger ${showTokens ? 'is-active' : ''}`}
+            aria-label="Tokens"
           >
-            <Terminal size={16} />
-            <span>API Inspector</span>
+            <Layers size={13} />
+            <span>Tokens</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleInspector}
+            className={`btn-inspector-trigger ${showInspector ? 'is-active' : ''}`}
+            aria-label="Console"
+          >
+            <Terminal size={13} />
+            <span>API</span>
           </button>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }
