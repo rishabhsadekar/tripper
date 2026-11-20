@@ -1,7 +1,7 @@
 /**
  * Talks to the Tripper API (backend/server.py).
  * A planned trip looks like:
- * { start, end, stops, distance, time, link, gas_stops, hotels, restaurants }
+ * { start, end, stops, distance, time, link, gas_stops, hotels, restaurants, summary }
  */
 
 const PLAN_TIMEOUT_MS = 180000;

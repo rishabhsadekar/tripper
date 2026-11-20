@@ -29,6 +29,15 @@ function Row({ index, title, detail }) {
   );
 }
 
+function tripSummary(summary) {
+  if (!summary) return { overview: '', places: [] };
+  if (typeof summary === 'string') return { overview: summary, places: [] };
+  return {
+    overview: summary.overview || summary.text || '',
+    places: asList(summary.places || summary.stops || summary.cities),
+  };
+}
+
 function Section({ title, children }) {
   const rows = React.Children.toArray(children).filter(Boolean);
   if (rows.length === 0) return null;
@@ -47,8 +56,9 @@ export default function ItineraryView({ trip }) {
   const gasStops = asList(trip.gas_stops);
   const hotels = asList(trip.hotels);
   const restaurants = asList(trip.restaurants);
+  const summary = tripSummary(trip.summary);
 
-  if (!stops.length && !gasStops.length && !hotels.length && !restaurants.length) {
+  if (!summary.overview && !summary.places.length && !stops.length && !gasStops.length && !hotels.length && !restaurants.length) {
     return null;
   }
 
@@ -65,6 +75,33 @@ export default function ItineraryView({ trip }) {
       <span className="crosshair-marker bottom-right">+</span>
 
       <div className="plan-sections">
+        {(summary.overview || summary.places.length > 0) && (
+          <div className="plan-section">
+            <span className="label-minimal">SUMMARY</span>
+            {summary.overview ? <p className="summary-overview">{summary.overview}</p> : null}
+            {summary.places.length > 0 && (
+              <div className="itinerary-spine-minimal">
+                {summary.places.map((place, index) => {
+                  const city = textFrom(place, ['city', 'stop', 'location', 'name']);
+                  const see = textFrom(place, ['see', 'what_to_see', 'highlight']);
+                  const why = textFrom(place, ['why', 'reason']);
+                  if (!city && !see && !why) return null;
+                  return (
+                    <div key={`summary-${index}`} className="spine-row-minimal summary-place">
+                      <span className="spine-day-digit">{String(index + 1).padStart(2, '0')}</span>
+                      <div className="summary-place-copy">
+                        {city ? <span className="spine-title-minimal">{city}</span> : null}
+                        {see ? <span className="summary-see">{see}</span> : null}
+                        {why ? <span className="summary-why">{why}</span> : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         <Section title="STOPS">
           {stops.map((stop, index) => (
             <Row

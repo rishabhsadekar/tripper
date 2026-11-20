@@ -2373,3 +2373,30 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.summary-overview {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--token-text-secondary);
+}
+
+.summary-place {
+  align-items: flex-start;
+}
+
+.summary-place-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.summary-see,
+.summary-why {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--token-text-secondary);
+  text-align: left;
+}

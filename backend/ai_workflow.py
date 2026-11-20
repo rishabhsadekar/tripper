@@ -364,9 +364,15 @@ Assumptions and rules:
   with detours is under 3,000 miles. If get_route returns a distance far above
   that, a stop was probably geocoded to the wrong place: rename it and retry.
 - The routing service rejects routes over about 3,500 miles.
+- summary is required. overview is 2 or 3 sentences about the whole trip.
+  places lists the start, every stop, and the destination, in driving order.
+  For each place, city is the place name, see is what to look at there, and
+  why explains why that place was added to this trip.
 
 Final deliverables include:
 - A GPS route with all stops added as a stop along the route
+- A summary of the whole trip. For the start, every stop, and the destination,
+  say what to see there and why that place was added.
 
 You have access to these tools:
 
@@ -518,7 +524,57 @@ An example of the answer argument is as follows:
       "cuisine": "Basque",
       "budget": "Moderate"
     }
-  ]
+  ],
+  "summary": {
+    "overview": "A westbound drive from Houston to San Francisco built around geological landmarks, with caverns, petrified wood, and the Grand Canyon along the way.",
+    "places": [
+      {
+        "city": "Houston, TX",
+        "see": "The Gulf Coastal Plain, where the trip starts on flat sedimentary ground.",
+        "why": "This is the departure city."
+      },
+      {
+        "city": "Fort Stockton, TX",
+        "see": "Limestone hills and the edge of the Permian Basin.",
+        "why": "A road-accessible look at West Texas geology on the way toward the caverns."
+      },
+      {
+        "city": "Carlsbad, NM",
+        "see": "Carlsbad Caverns, a limestone cave system.",
+        "why": "The caverns are the first major geological stop that matches the request."
+      },
+      {
+        "city": "Albuquerque, NM",
+        "see": "The Sandia Mountains and the Rio Grande rift.",
+        "why": "The rift valley is a clear geological break between the plains and the Colorado Plateau."
+      },
+      {
+        "city": "Holbrook, AZ",
+        "see": "Petrified Forest National Park.",
+        "why": "The petrified logs are a roadside geological site on the route west."
+      },
+      {
+        "city": "Tusayan, AZ",
+        "see": "The Grand Canyon, from the South Rim gateway.",
+        "why": "The canyon is the main geological destination, and Tusayan sits on a road at the park entrance."
+      },
+      {
+        "city": "Las Vegas, NV",
+        "see": "Red Rock Canyon.",
+        "why": "The sandstone cliffs add another formation without leaving the driving route."
+      },
+      {
+        "city": "Bakersfield, CA",
+        "see": "The southern San Joaquin Valley and the nearby Temblor Range.",
+        "why": "It is the last overnight before San Francisco, near the San Andreas fault system."
+      },
+      {
+        "city": "San Francisco, CA",
+        "see": "The hills of the San Francisco Bay, shaped by the fault zone.",
+        "why": "This is the destination."
+      }
+    ]
+  }
 }
 
 Below is the users requirements for the trip:
@@ -532,7 +588,8 @@ def plan_trip(start, end, want_to_see="", car="Minivan", people=4, allergies="No
     """Plan one road trip and return the result object.
 
     The object has start, end, stops, distance, time, link, gas_stops, hotels,
-    and restaurants.
+    restaurants, and summary. summary has an overview of the trip and a places
+    list. Each place has city, see, and why.
     """
     origin = str(start).strip()
     destination = str(end).strip()
