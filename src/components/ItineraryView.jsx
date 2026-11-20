@@ -102,32 +102,6 @@ export default function ItineraryView({ trip }) {
           </div>
         )}
 
-        <Section title="STOPS">
-          {stops.map((stop, index) => (
-            <Row
-              key={`stop-${index}`}
-              index={index}
-              title={textFrom(stop, ['name', 'stop', 'location'])}
-            />
-          ))}
-        </Section>
-
-        <Section title="GAS">
-          {gasStops.map((stop, index) => {
-            const miles = stop && typeof stop === 'object'
-              ? (stop.approximate_mileage ?? stop.mileage ?? stop.miles)
-              : null;
-            return (
-              <Row
-                key={`gas-${index}`}
-                index={index}
-                title={textFrom(stop, ['location', 'name', 'stop'])}
-                detail={miles != null && miles !== '' ? `~${miles} mi` : ''}
-              />
-            );
-          })}
-        </Section>
-
         <Section title="HOTELS">
           {hotels.map((hotel, index) => (
             <Row

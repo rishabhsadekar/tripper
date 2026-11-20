@@ -6,7 +6,6 @@ import MapEmbed from './components/MapEmbed';
 import TripSummary from './components/WeatherCard';
 import ItineraryView from './components/ItineraryView';
 import BackendInspector from './components/BackendInspector';
-import DesignTokensModal from './components/DesignTokensModal';
 import { sendTripRequestToBackend } from './services/api';
 import './tokens.css';
 import './App.css';
@@ -71,7 +70,7 @@ export default function App() {
   }, [backendUrl]);
 
   return (
-    <div className="studio-root">
+    <div className={`studio-root${tripData ? ' has-results' : ''}`}>
       {/* Subtle Atmospheric Lighting Accent */}
       <div className="atmospheric-ambient-light" aria-hidden="true"></div>
 
@@ -106,12 +105,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Design Tokens Modal */}
-      <DesignTokensModal 
-        isOpen={showTokens} 
-        onClose={() => setShowTokens(false)} 
-      />
-
       {/* Bold Editorial Hero Section */}
       <HeroSection />
 
@@ -128,23 +121,25 @@ export default function App() {
               backendUrl={backendUrl}
               setBackendUrl={setBackendUrl}
             />
-
             {tripData && (
-              <TripSummary trip={tripData} />
+              <div className="column-details">
+                <TripSummary trip={tripData} />
+              </div>
             )}
           </div>
 
-          {/* Right Column: Spatial Google Maps Viewport & Itinerary */}
           <div className="column-viewport">
             <MapEmbed 
               tripData={tripData}
               loading={loading}
             />
-
-            {tripData && (
-              <ItineraryView trip={tripData} />
-            )}
           </div>
+
+          {tripData && (
+            <div className="column-details">
+              <ItineraryView trip={tripData} />
+            </div>
+          )}
         </div>
       </main>
     </div>

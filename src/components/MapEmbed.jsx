@@ -70,11 +70,15 @@ export default function MapEmbed({
               ? `${tripData.start} → ${tripData.end}`
               : 'Planning route'}
           </h3>
-          {tripData?.distance != null && (
-            <span className="stat-token">{tripData.distance} mi</span>
-          )}
-          {tripData?.time != null && (
-            <span className="stat-token">{tripData.time} hrs</span>
+          {(tripData?.distance != null || tripData?.time != null) && (
+            <div className="hud-stats">
+              {tripData?.distance != null && (
+                <span className="stat-token">{tripData.distance} mi</span>
+              )}
+              {tripData?.time != null && (
+                <span className="stat-token">{tripData.time} hrs</span>
+              )}
+            </div>
           )}
         </div>
 
