@@ -2346,4 +2346,30 @@
   font-family: var(--token-font-mono);
   font-size: 0.68rem;
   color: var(--token-text-secondary);
+  text-align: right;
+}
+
+.inputs-split {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: var(--token-space-3);
+}
+
+.plan-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--token-text-tertiary);
+}
+
+.plan-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.plan-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

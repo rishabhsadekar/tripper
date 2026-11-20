@@ -22,10 +22,12 @@ export default function MapEmbed({
 
   useEffect(() => {
     setIframeLoading(true);
-  }, [tripData?.embedUrl]);
+  }, [tripData?.embedUrl, tripData?.link]);
+
+  const mapLink = tripData?.link || '';
 
   const handleCopyLink = () => {
-    const link = tripData?.googleMapsUrl || tripData?.embedUrl;
+    const link = mapLink || tripData?.embedUrl;
     if (link) {
       navigator.clipboard.writeText(link);
       setCopied(true);
@@ -64,11 +66,15 @@ export default function MapEmbed({
       <div className="spatial-hud-toolbar">
         <div className="hud-title-cluster">
           <h3 className="hud-title">
-            {tripData?.startLocation} → {tripData?.endLocation}
+            {tripData?.start && tripData?.end
+              ? `${tripData.start} → ${tripData.end}`
+              : 'Planning route'}
           </h3>
-          <span className="stat-token">{tripData?.days}D</span>
-          {tripData?.metrics?.estimatedMiles && (
-            <span className="stat-token">{tripData.metrics.estimatedMiles}</span>
+          {tripData?.distance != null && (
+            <span className="stat-token">{tripData.distance} mi</span>
+          )}
+          {tripData?.time != null && (
+            <span className="stat-token">{tripData.time} hrs</span>
           )}
         </div>
 
@@ -94,9 +100,9 @@ export default function MapEmbed({
             {copied ? <Check size={13} className="text-emerald" /> : <Copy size={13} />}
           </button>
 
-          {tripData?.googleMapsUrl && (
+          {mapLink && (
             <a
-              href={tripData.googleMapsUrl}
+              href={mapLink}
               target="_blank"
               rel="noopener noreferrer"
               className="hud-action-btn hud-btn-primary"
@@ -122,7 +128,7 @@ export default function MapEmbed({
         {loading && (
           <div className="stage-overlay-loading">
             <RefreshCw size={24} className="animate-spin text-sky" />
-            <span className="skeleton-text">ROUTING...</span>
+            <span className="skeleton-text">PLANNING TRIP...</span>
           </div>
         )}
 
@@ -147,10 +153,10 @@ export default function MapEmbed({
       </div>
 
       {/* Direct Google Maps Link Footer */}
-      {tripData?.googleMapsUrl && (
+      {mapLink && (
         <div className="spatial-footer-bar">
           <span className="snippet-label">LINK:</span>
-          <code className="snippet-code">{tripData.googleMapsUrl}</code>
+          <code className="snippet-code">{mapLink}</code>
         </div>
       )}
     </motion.div>

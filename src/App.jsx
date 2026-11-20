@@ -4,7 +4,7 @@ import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import TripForm from './components/TripForm';
 import MapEmbed from './components/MapEmbed';
-import WeatherCard from './components/WeatherCard';
+import TripSummary from './components/WeatherCard';
 import ItineraryView from './components/ItineraryView';
 import BackendInspector from './components/BackendInspector';
 import DesignTokensModal from './components/DesignTokensModal';
@@ -14,16 +14,12 @@ import './App.css';
 
 export default function App() {
   const [formData, setFormData] = useState({
-    startLocation: 'San Francisco, CA',
-    endLocation: 'Seattle, WA',
-    days: 5,
-    weatherPreferences: {
-      avoidSevereWeather: true,
-      scenicRoads: true,
-      preferSunny: true,
-      evFriendly: false
-    },
-    pace: 'balanced'
+    start: 'Houston, TX',
+    end: 'San Francisco, CA',
+    wantToSee: 'Cool geological formations',
+    car: 'Minivan',
+    people: 5,
+    allergies: 'None',
   });
 
   const [backendUrl, setBackendUrl] = useState('/api/plan-trip');
@@ -51,21 +47,29 @@ export default function App() {
       setTripData(result.data);
       setLastResponse(result.data);
       setBackendConnected(true);
-      showToast('✓ AI Route & Google Maps spatial embed synthesized from backend tool');
+      showToast('Route ready');
     } else {
-      setTripData(result.fallbackData);
-      setLastResponse(result.fallbackData);
-      setBackendConnected(false);
-      showToast('ℹ️ Local AI Route Engine generated route with live Google Maps embed');
+      setLastResponse({ error: result.error });
+      showToast(result.error || 'Could not plan the trip');
     }
 
     setLoading(false);
   };
 
-  // Generate initial default expedition on load for immediate interactive experience
   useEffect(() => {
-    handlePlanTrip();
-  }, []);
+    const healthUrl = backendUrl.replace(/\/plan-trip\/?$/, '/health');
+    let cancelled = false;
+    fetch(healthUrl)
+      .then((response) => {
+        if (!cancelled) setBackendConnected(response.ok);
+      })
+      .catch(() => {
+        if (!cancelled) setBackendConnected(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [backendUrl]);
 
   return (
     <div className="studio-root">
@@ -135,11 +139,8 @@ export default function App() {
               setBackendUrl={setBackendUrl}
             />
 
-            {tripData?.weatherAnalysis && (
-              <WeatherCard 
-                weatherAnalysis={tripData.weatherAnalysis}
-                days={tripData.days}
-              />
+            {tripData && (
+              <TripSummary trip={tripData} />
             )}
           </div>
 
@@ -150,8 +151,8 @@ export default function App() {
               loading={loading}
             />
 
-            {tripData?.dailyItinerary && (
-              <ItineraryView itinerary={tripData.dailyItinerary} />
+            {tripData && (
+              <ItineraryView trip={tripData} />
             )}
           </div>
         </div>
@@ -163,7 +164,7 @@ export default function App() {
           <div className="footer-brand-meta">
             <span className="footer-logo">TRIPPER // STUDIO</span>
             <span className="footer-tagline">
-              Weather-Intelligent Spatial Highway Routing • Google Maps Embed Platform
+              Weather, gas, hotels, and restaurants along the driving route
             </span>
           </div>
           <div className="footer-status-row">

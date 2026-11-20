@@ -2,11 +2,19 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { motionVariants } from '../design-tokens';
 
-export default function WeatherCard({ weatherAnalysis }) {
-  if (!weatherAnalysis) return null;
+function formatAmount(value, suffix) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return '—';
+  return `${amount.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${suffix}`;
+}
+
+export default function TripSummary({ trip }) {
+  if (!trip) return null;
+
+  const stopCount = Array.isArray(trip.stops) ? trip.stops.length : 0;
 
   return (
-    <motion.div 
+    <motion.div
       className="architectural-card"
       variants={motionVariants.fadeUp}
       initial="hidden"
@@ -19,18 +27,16 @@ export default function WeatherCard({ weatherAnalysis }) {
 
       <div className="sensor-metrics-grid">
         <div className="sensor-box">
-          <span className="sensor-k">AVG TEMP</span>
-          <span className="sensor-val">{weatherAnalysis.averageTemp || '71°F'}</span>
+          <span className="sensor-k">DISTANCE</span>
+          <span className="sensor-val">{formatAmount(trip.distance, 'mi')}</span>
         </div>
-
         <div className="sensor-box">
-          <span className="sensor-k">CLEAR DRIVE</span>
-          <span className="sensor-val text-emerald">{weatherAnalysis.favorableDrivingScore || '96%'}</span>
+          <span className="sensor-k">DRIVE TIME</span>
+          <span className="sensor-val">{formatAmount(trip.time, 'hrs')}</span>
         </div>
-
         <div className="sensor-box">
-          <span className="sensor-k">CROSSWIND</span>
-          <span className="sensor-val">&lt; 10 MPH</span>
+          <span className="sensor-k">STOPS</span>
+          <span className="sensor-val text-sky">{stopCount}</span>
         </div>
       </div>
     </motion.div>

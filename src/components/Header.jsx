@@ -28,7 +28,7 @@ export default function Header({
           <div className={`telemetry-pill ${backendConnected ? 'pill-connected' : 'pill-simulated'}`}>
             <span className="radar-beacon"></span>
             <span className="telemetry-label">
-              {backendConnected ? 'LIVE BACKEND' : 'SIMULATION'}
+              {backendConnected ? 'LIVE BACKEND' : 'OFFLINE'}
             </span>
           </div>
 

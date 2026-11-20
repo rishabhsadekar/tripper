@@ -19,13 +19,15 @@ export default function BackendInspector({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const curlExample = `curl -X POST ${backendUrl.startsWith('http') ? backendUrl : 'http://127.0.0.1:5000' + backendUrl} \\
+  const curlExample = `curl -X POST ${backendUrl.startsWith('http') ? backendUrl : 'http://127.0.0.1:8000' + backendUrl} \\
   -H "Content-Type: application/json" \\
   -d '${JSON.stringify(lastRequest || {
-    startLocation: "San Francisco, CA",
-    endLocation: "Seattle, WA",
-    days: 5,
-    weatherPreferences: { avoidSevereWeather: true, scenicRoads: true }
+    start: "Houston, TX",
+    end: "San Francisco, CA",
+    wantToSee: "Cool geological formations",
+    car: "Minivan",
+    people: 5,
+    allergies: "None"
   }, null, 2)}'`;
 
   return (

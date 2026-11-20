@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "backend": "python backend/server.py",
+    "backend": ".venv/bin/python backend/server.py",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"

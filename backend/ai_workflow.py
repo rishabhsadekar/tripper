@@ -4,9 +4,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types, errors
 
-# Load GEMINI_API_KEY and ORS_API_KEY from the .env next to this file.
+# Load GEMINI_API_KEY and ORS_API_KEY from the project .env.
 # Existing shell variables are left alone.
-load_dotenv(Path(__file__).resolve().parent / ".env")
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 # Force plain JSON text output (avoids MALFORMED_FUNCTION_CALL)
@@ -527,16 +527,50 @@ Below is the users requirements for the trip:
 config.system_instruction = SYSTEM_PROMPT
 
 
-REQUIREMENTS = """
-Leaving from: Houston, TX
-Destination: San Francisco, CA
-Want to see: Cool geological formations
-Car used: Minivan
-People: 5
-Allergies: None
-"""
+def plan_trip(start, end, want_to_see="", car="Minivan", people=4, allergies="None",
+              max_steps=12, verbose=False):
+    """Plan one road trip and return the result object.
 
-answer, history = agent(REQUIREMENTS, max_steps=12)
-print()
-print("answer:", json.dumps(answer, indent=2) if isinstance(answer, dict) else answer)
-print("steps :", [h["tool"] for h in history])
+    The object has start, end, stops, distance, time, link, gas_stops, hotels,
+    and restaurants.
+    """
+    origin = str(start).strip()
+    destination = str(end).strip()
+    if not origin or not destination:
+        raise ValueError("start and end are required")
+
+    requirements = "\n".join([
+        f"Leaving from: {origin}",
+        f"Destination: {destination}",
+        f"Want to see: {str(want_to_see).strip() or 'Interesting stops along the route'}",
+        f"Car used: {str(car).strip() or 'Minivan'}",
+        f"People: {int(people)}",
+        f"Allergies: {str(allergies).strip() or 'None'}",
+    ])
+
+    answer, _history = agent(requirements, max_steps=max_steps, verbose=verbose)
+    if isinstance(answer, str):
+        try:
+            answer = json.loads(answer)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(answer) from exc
+    if not isinstance(answer, dict):
+        raise RuntimeError("planner did not return a trip")
+
+    answer.setdefault("start", origin)
+    answer.setdefault("end", destination)
+    return answer
+
+
+if __name__ == "__main__":
+    sample = plan_trip(
+        start="Houston, TX",
+        end="San Francisco, CA",
+        want_to_see="Cool geological formations",
+        car="Minivan",
+        people=5,
+        allergies="None",
+        verbose=True,
+    )
+    print()
+    print("answer:", json.dumps(sample, indent=2))
