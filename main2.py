@@ -1,10 +1,13 @@
 import os, re, json, time, requests
+from pathlib import Path
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types, errors
 
-# Keys are read from environment variables. Set them in your shell before running:
-#   export GEMINI_API_KEY="..."
-#   export ORS_API_KEY="..."
+# Load GEMINI_API_KEY and ORS_API_KEY from the .env next to this file.
+# Existing shell variables are left alone.
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 # Force plain JSON text output (avoids MALFORMED_FUNCTION_CALL)
 config = types.GenerateContentConfig(response_mime_type="application/json")
