@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import TripForm from './components/TripForm';
 import MapEmbed from './components/MapEmbed';
@@ -76,15 +75,6 @@ export default function App() {
       {/* Subtle Atmospheric Lighting Accent */}
       <div className="atmospheric-ambient-light" aria-hidden="true"></div>
 
-      {/* Studio Header */}
-      <Header 
-        backendConnected={backendConnected}
-        onToggleInspector={() => setShowInspector(!showInspector)}
-        showInspector={showInspector}
-        onToggleTokens={() => setShowTokens(!showTokens)}
-        showTokens={showTokens}
-      />
-
       {/* Floating System Toast */}
       <AnimatePresence>
         {toastMessage && (
@@ -157,25 +147,6 @@ export default function App() {
           </div>
         </div>
       </main>
-
-      {/* Architectural Studio Footer */}
-      <footer className="studio-footer">
-        <div className="footer-interior">
-          <div className="footer-brand-meta">
-            <span className="footer-logo">TRIPPER // STUDIO</span>
-            <span className="footer-tagline">
-              Weather, gas, hotels, and restaurants along the driving route
-            </span>
-          </div>
-          <div className="footer-status-row">
-            <span className="meta-coord">[ 37.7749° N, 122.4194° W ]</span>
-            <span className="meta-sep">•</span>
-            <span className="meta-clock">ACTIVE SPATIAL ENGINE v1.2</span>
-            <span className="meta-sep">•</span>
-            <span className="meta-license">PROPRIETARY SPECIFICATION</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

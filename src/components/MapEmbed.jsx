@@ -44,7 +44,7 @@ export default function MapEmbed({
         <span className="crosshair-marker bottom-right">+</span>
         <div className="empty-viewport-content">
           <Compass size={28} className="text-tertiary" />
-          <span className="empty-heading">MAP VIEWPORT STANDBY</span>
+          <span className="empty-heading">GENERATE TO VIEW ROUTE</span>
         </div>
       </div>
     );

@@ -148,25 +148,6 @@ export default function TripForm({
           Planning checks the weather and the driving route. It usually takes a minute.
         </p>
 
-        <div className="endpoint-minimal">
-          <button
-            type="button"
-            className="endpoint-btn-minimal"
-            onClick={() => setShowConfig(!showConfig)}
-          >
-            <Settings size={11} />
-            <span>Endpoint: {backendUrl}</span>
-          </button>
-          {showConfig && (
-            <input
-              type="text"
-              className="studio-input sm"
-              value={backendUrl}
-              onChange={(e) => setBackendUrl(e.target.value)}
-            />
-          )}
-        </div>
-
         <motion.button
           type="submit"
           whileHover={{ y: -1 }}
