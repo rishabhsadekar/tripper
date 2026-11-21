@@ -11,8 +11,19 @@ Takes into account many things:
 - Gas
 - Restaurants
 
-## Example backend output
+## Example IO
 
+Input:
+```
+Leaving from: Houston, TX
+Destination: San Francisco, CA
+Want to see: Cool geological formations
+Car used: Minivan
+People: 5
+Allergies: None
+```
+
+Output:
 ```json
 {
   "start": "Houston, TX",
