@@ -76,7 +76,7 @@ def extract_json(text):
 CALLS = 0
 
 
-def agent(question, max_steps=12, remember=True, verbose=True):
+def agent(question, max_steps=20, remember=True, verbose=True):
     """Returns (answer, history). history holds every call and every result."""
     global CALLS
     history = []
@@ -245,7 +245,7 @@ ORS_API_KEY = os.environ["ORS_API_KEY"]
 HEADERS = {"Authorization": ORS_API_KEY, "Content-Type": "application/json"}
 
 # Assemble API URLs piece by piece
-BASE_URL = "https://" + "api.openrouteservice.org"
+BASE_URL = "https://api.heigit.org/openrouteservice"
 DIRECTIONS_URL = BASE_URL + "/v2/directions/driving-car/geojson"
 
 
@@ -364,10 +364,15 @@ Assumptions and rules:
   with detours is under 3,000 miles. If get_route returns a distance far above
   that, a stop was probably geocoded to the wrong place: rename it and retry.
 - The routing service rejects routes over about 3,500 miles.
+- You must not attempt to add more than 7 stops along the route. google maps will
+  fail to produce a route that covers more than that, so if it is a long trip,
+  make sure to space them out enough.
 - summary is required. overview is 2 or 3 sentences about the whole trip.
   places lists the start, every stop, and the destination, in driving order.
   For each place, city is the place name, see is what to look at there, and
   why explains why that place was added to this trip.
+- you must add all stops into the google maps link. this means you are required
+  to call the get_route tool
 
 Final deliverables include:
 - A GPS route with all stops added as a stop along the route
