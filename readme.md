@@ -11,6 +11,17 @@ Takes into account many things:
 - Gas
 - Restaurants
 
+## How to run
+
+Fill in `.env` file following `.env.example` then run:
+
+```
+npm install
+pip install -r requirements.txt
+npm run dev
+npm run backend
+```
+
 ## Example IO
 
 Input:
